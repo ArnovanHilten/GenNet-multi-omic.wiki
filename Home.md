@@ -2,7 +2,7 @@ Welcome to the GenNet-multi-omic wiki!
 
 Since there is not a one-size fits all solution for most multi-omics data, one should preprocess the him/herself. For this multi-omic network one needs to provide two inputs: methylation and gene-expression data. However, all types of inputs can be used as long as you can group your inputs per gene.
 
-## Data format:
+## Data format
 
 >[!NOTE]
 > For a cohort-wise cross-validation, normalize per cohort. Take care that you standardize/normalize the training data and not the training and test data together!
