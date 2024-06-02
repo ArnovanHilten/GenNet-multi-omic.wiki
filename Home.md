@@ -18,6 +18,43 @@ Prepare the following files:
 For the ytrain, yval and ytest, prepare a split in the data for training, validation and test for each fold. Fill in <phenotype> with your phenotype name. These .csv files should contain a column **labels** for the ground truth annotations and a column **row** with the indices of the individual in the .h5 files. Other columns should contain covariates. 
 
 
+## Classification
+
+usage: GenNet_ME_GE_classification.py [-h] -j J [-lr LR] [-bs BS] [-l1 L1] [-mt MT] [-pn PN] [-fold FOLD] [-omic_l1 OMIC_L1] [-datapath DATAPATH]
+
+optional arguments:
+  -h, --help          show this help message and exit
+  -j J                jobid: identifier for the experiment (experiment number, must be int)
+  -lr LR              learning rate : float
+  -bs BS              batch size: integer
+  -l1 L1              L1 penalty, must be a float
+  -mt MT              Network name, select a name from models
+  -pn PN              phenotype name
+  -fold FOLD          fold number, must be integer
+  -omic_l1 OMIC_L1    Omic-specific L1 penalty
+  -datapath DATAPATH  Path to processed data
+
+## Regression
+
+usage: GenNet_ME_GE_Regression.py [-h] [-j J] [-lr LR] [-bs BS] [-l1 L1] [-mt MT] [-pn PN] [-fold FOLD] [-omic_l1 OMIC_L1] [-datapath DATAPATH]
+
+Argument parser for the experiment
+
+optional arguments:
+  -h, --help          show this help message and exit
+  -j J                jobid: identifier for the experiment (experiment number, must be int)
+  -lr LR              learning rate : float
+  -bs BS              batch size: integer
+  -l1 L1              L1 penalty, must be a float
+  -mt MT              Network name select a name from models
+  -pn PN              phenotype name
+  -fold FOLD          fold number, must be integer
+  -omic_l1 OMIC_L1    Omic-specific L1 penalty
+  -datapath DATAPATH  Path to processed data
+
+
+
+
 
 
  
