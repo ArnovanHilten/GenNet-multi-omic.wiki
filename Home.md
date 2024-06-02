@@ -19,6 +19,8 @@ For the ytrain, yval and ytest, prepare a split in the data for training, valida
 
 
 ## Classification
+```
+usage: GenNet_ME_GE_classification.py [-h] -j J [-lr LR] [-bs BS] [-l1 L1] [-mt MT] [-pn PN] [-fold FOLD] [-omic_l1 OMIC_L1] [-datapath DATAPATH]
 
 usage: GenNet_ME_GE_classification.py [-h] -j J [-lr LR] [-bs BS] [-l1 L1] [-mt MT] [-pn PN] [-fold FOLD] [-omic_l1 OMIC_L1] [-datapath DATAPATH]
 
@@ -33,9 +35,9 @@ optional arguments:
   -fold FOLD          fold number, must be integer
   -omic_l1 OMIC_L1    Omic-specific L1 penalty
   -datapath DATAPATH  Path to processed data
-
+```
 ## Regression
-
+```
 usage: GenNet_ME_GE_Regression.py [-h] [-j J] [-lr LR] [-bs BS] [-l1 L1] [-mt MT] [-pn PN] [-fold FOLD] [-omic_l1 OMIC_L1] [-datapath DATAPATH]
 
 Argument parser for the experiment
@@ -51,7 +53,7 @@ optional arguments:
   -fold FOLD          fold number, must be integer
   -omic_l1 OMIC_L1    Omic-specific L1 penalty
   -datapath DATAPATH  Path to processed data
-
+```
 
 
 
