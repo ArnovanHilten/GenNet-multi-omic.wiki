@@ -17,6 +17,37 @@ Prepare the following files:
 
 For the ytrain, yval and ytest, prepare a split in the data for training, validation and test for each fold. Fill in <phenotype> with your phenotype name. These .csv files should contain a column **labels** for the ground truth annotations and a column **row** with the indices of the individual in the .h5 files. Other columns should contain covariates. 
 
+### Mask
+
+The custom connections are defined by the mask input, a sparse (COO) connectivity matrix.
+
+The matrix has the shape of (N_nodes_layer_1, N_nodes_layer_2).
+It is a sparse matrix with zeros for no connections and ones if there is a connections. For example.
+
+```
+            output
+          1 2 3 4 5
+input 1 | 1 0 0 0 0 |
+input 2 | 1 1 0 0 0 |
+input 3 | 0 1 0 0 0 |
+input 4 | 0 1 0 0 0 |
+input 5 | 0 0 1 0 0 |
+input 6 | 0 0 0 1 0 |
+input 7 | 0 0 0 1 0 |
+```
+
+This connects the first two inputs (1,2) to the first neuron in the second layer.
+Connects input 2,3 and 4 to output neuron 2.
+Connects input 5 to output neuron 3
+Connects input 6 and 7 o the 4th neuron in the subsequent layer
+Connects nothing to the 5th neuron
+
+
+Select a appropriate model from the classification and regression models in the models folder. Replace the link to the masks (a COO matrix described above). Then proceed to running the model.
+
+
+
+
 
 ## Classification
 ```
