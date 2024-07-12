@@ -34,6 +34,40 @@ Connects nothing to the 5th neuron
 Select a appropriate model from the classification and regression models in the models folder. Replace the link to the masks (a COO matrix described above). Then proceed to running the model.
 
 
+## Creating a custom model:
+
+```
+def GenNet_classification_combi(inputsize_GE, inputsize_ME, l1_value):
+    mask_meth = scipy.sparse.load_npz(datapath + '/ME_gene.npz')
+    combine_mask = scipy.sparse.load_npz(datapath + '/ME_GE_gene.npz')
+
+    input_GE = K.Input(inputsize_GE)
+    input_ME = K.Input(inputsize_ME)
+
+    gene_layer_ME = K.layers.Reshape(input_shape=(inputsize_ME,), target_shape=(inputsize_ME, 1))(input_ME)
+    gene_layer_ME = K.layers.BatchNormalization(center=False, scale=False, name="inter_out_gene_layer_me")(gene_layer_ME)
+    gene_layer_ME = LocallyDirectedConnected.LocallyDirected1D(mask=mask_meth, filters=1,
+                                                               input_shape=(inputsize_ME, 1), name="gene_layer_me")(gene_layer_ME)
+    gene_layer_ME = K.layers.Activation("tanh", name="activation_ME")(gene_layer_ME)
+
+    input_GE_reshape = K.layers.Reshape(input_shape=(inputsize_GE,), target_shape=(inputsize_GE, 1))(input_GE)
+    combined = K.layers.concatenate([gene_layer_ME, input_GE_reshape], axis=1)
+    combined = K.layers.BatchNormalization(center=False, scale=False, name="inter_out_combined")(combined)
+
+    gene_layer = LocallyDirectedConnected.LocallyDirected1D(mask=combine_mask, filters=1, name="gene_layer")(combined)
+    gene_layer = K.layers.Flatten()(gene_layer)
+    gene_layer = K.layers.Activation("tanh", name="activation_ME_GE")(gene_layer)
+    gene_layer = K.layers.BatchNormalization(center=False, scale=False, name="inter_out_gene")(gene_layer)
+
+    end_node = K.layers.Dense(units=1, name="end_node", kernel_regularizer=tf.keras.regularizers.l1(l1_value))(gene_layer)
+    end_node = K.layers.Activation("sigmoid", name="activation_end")(end_node)
+    end_node = K.layers.Flatten()(end_node)
+
+    model = K.Model(inputs=[input_GE, input_ME], outputs=end_node)
+    return model
+
+```
+
 
 ## Data format
 
