@@ -2,6 +2,8 @@ Welcome to the GenNet-multi-omic wiki!
 
 Since there is not a one-size fits all solution for most multi-omics data, one should preprocess the him/herself. For this multi-omic network one needs to provide two inputs: methylation and gene-expression data. However, all types of inputs can be used as long as you can group your inputs per gene.
 
+The information to group your omic (e.g., how to group your SNPs, CpGs, genes and/or pathways is also unique). This framework allows you to shape your network the way you want it. You can shape you network by providing sparse matrices with zeros and ones, where each input is a row and each output is a column. Simply add a one if a input (row) should be connected to an ouput neuron (column).
+
 ## Data format
 
 >[!NOTE]
