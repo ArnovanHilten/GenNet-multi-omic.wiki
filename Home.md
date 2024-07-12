@@ -52,6 +52,9 @@ Select a appropriate model from the classification and regression models in the 
 
 
 ## Classification
+
+For classification tasks use the GenNet_ME_GE_classification.py, this includes standard networks and the workflow for a classification task.
+
 ```
 usage: GenNet_ME_GE_classification.py [-h] -j J [-lr LR] [-bs BS] [-l1 L1] [-mt MT] [-pn PN] [-fold FOLD] [-omic_l1 OMIC_L1] [-datapath DATAPATH]
 
@@ -70,6 +73,8 @@ optional arguments:
   -datapath DATAPATH  Path to processed data
 ```
 ## Regression
+GenNet_ME_GE_Regression.py contains the workflow for regression tasks. Using GenNet_ME_GE_Regression.py --help will provide more information about the inputs
+
 ```
 usage: GenNet_ME_GE_Regression.py [-h] [-j J] [-lr LR] [-bs BS] [-l1 L1] [-mt MT] [-pn PN] [-fold FOLD] [-omic_l1 OMIC_L1] [-datapath DATAPATH]
 
