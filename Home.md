@@ -96,7 +96,7 @@ optional arguments:
 
 ## Creating a custom model:
 
-To create an interpretable neural networks with your multi-omics data you can modify the given neural networks for your needs. Underneath you will find an annotated network to help you get started: 
+If you have methylation and gene expression inputs as in our study you can select a model from [ClassicationModels or RegressionModels](https://github.com/ArnovanHilten/GenNet-multi-omic/tree/main/models). To create an interpretable neural networks with your multi-omics data you can modify the given neural networks for your needs. Underneath you will find an annotated network to help you get started: 
 
 ```
 def GenNet_classification_model_two_omics(inputsize_ME, inputsize_GE, l1_value):
