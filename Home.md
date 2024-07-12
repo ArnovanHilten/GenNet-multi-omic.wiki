@@ -40,38 +40,64 @@ To create an interpretable neural networks with your multi-omics data you can mo
 
 ```
 def GenNet_classification_model_two_omics(inputsize_ME, inputsize_GE, l1_value):
-    # Add an input_size_omic_3 if you have three different omics
-    # l_1 value is the value for the L1 penalty regularizer on the weights to make the model more interpretable
+    """
+    Generates a classification model that integrates two different omics data: methylation (ME) and gene expression (GE).
+    
+    Parameters:
+    inputsize_ME (int): The input size for methylation data.
+    inputsize_GE (int): The input size for gene expression data.
+    l1_value (float): The L1 penalty value for the regularizer on the weights to make the model more interpretable.
+    
+    Note:
+    - Add an input_size_omic_3 if you have three different omics.
+    - This network has a methylation input (ME) and a gene expression input (GE).
+    """
 
-    # this network has a methylation input (ME) and a gene expression input (GE)
+    # Load the mask that describes how methylations should be grouped into genes
+    mask_meth = scipy.sparse.load_npz(datapath + '/ME_gene.npz')   
+    # Load the mask combining the methylation genes and the gene expression genes
+    combine_mask = scipy.sparse.load_npz(datapath + '/ME_GE_gene.npz')
 
-    mask_meth = scipy.sparse.load_npz(datapath + '/ME_gene.npz') # the mask that describes how methylations should be grouped into genes
-    combine_mask = scipy.sparse.load_npz(datapath + '/ME_GE_gene.npz') # the mask combining the methylation genes and the gene expression genes.
+    # Define the inputs for GE
+    input_GE = K.Input(inputsize_GE)
+    # Define the inputs for ME
+    input_ME = K.Input(inputsize_ME)
 
-    input_GE = K.Input(inputsize_GE) # define the inputs for GE
-    input_ME = K.Input(inputsize_ME) # define the inputs for ME
+    # The layer that groups methylation into genes
+    # Each input needs to be (size, 1) for the LocallyDirectedConnected layer
+    gene_layer_ME = K.layers.Reshape(input_shape=(inputsize_ME,), target_shape=(inputsize_ME, 1))(input_ME)
+    # Normalization layer for methylation input
+    gene_layer_ME = K.layers.BatchNormalization(center=False, scale=False, name="inter_out_gene_layer_me")(gene_layer_ME)
+    # The sparse layer that connects input CpGs to genes (methylation only representation)
+    gene_layer_ME = LocallyDirectedConnected.LocallyDirected1D(mask=mask_meth, filters=1,input_shape=(inputsize_ME, 1), name="gene_layer_me")(gene_layer_ME)
+    # Activation function for methylation input
+    gene_layer_ME = K.layers.Activation("tanh", name="activation_ME")(gene_layer_ME)
 
-    # the layer that groups methylation into genes.
-    gene_layer_ME = K.layers.Reshape(input_shape=(inputsize_ME,), target_shape=(inputsize_ME, 1))(input_ME). # each input needs to be (size, 1) for the locallydirectedconnected layer
-
-    gene_layer_ME = K.layers.BatchNormalization(center=False, scale=False, name="inter_out_gene_layer_me")(gene_layer_ME) # normalization layer
-    gene_layer_ME = LocallyDirectedConnected.LocallyDirected1D(mask=mask_meth, filters=1,
-                                                               input_shape=(inputsize_ME, 1), name="gene_layer_me")(gene_layer_ME) # The sparse layer that connects input CpGs to genes (methylation only representation)
-    gene_layer_ME = K.layers.Activation("tanh", name="activation_ME")(gene_layer_ME) # activation function
-
+    # Reshape the gene expression input
     input_GE_reshape = K.layers.Reshape(input_shape=(inputsize_GE,), target_shape=(inputsize_GE, 1))(input_GE)
+    
+    # Combine methylation and gene expression inputs
     combined = K.layers.concatenate([gene_layer_ME, input_GE_reshape], axis=1)
+    # Normalization layer for combined inputs
     combined = K.layers.BatchNormalization(center=False, scale=False, name="inter_out_combined")(combined)
 
+    # The sparse layer that connects combined inputs to genes
     gene_layer = LocallyDirectedConnected.LocallyDirected1D(mask=combine_mask, filters=1, name="gene_layer")(combined)
+    # Flatten the layer output
     gene_layer = K.layers.Flatten()(gene_layer)
+    # Activation function for combined inputs
     gene_layer = K.layers.Activation("tanh", name="activation_ME_GE")(gene_layer)
+    # Final normalization layer
     gene_layer = K.layers.BatchNormalization(center=False, scale=False, name="inter_out_gene")(gene_layer)
 
+    # Output node with L1 regularization
     end_node = K.layers.Dense(units=1, name="end_node", kernel_regularizer=tf.keras.regularizers.l1(l1_value))(gene_layer)
+    # Sigmoid activation function for output node
     end_node = K.layers.Activation("sigmoid", name="activation_end")(end_node)
+    # Flatten the final output
     end_node = K.layers.Flatten()(end_node)
 
+    # Define the model with ME and GE inputs
     model = K.Model(inputs=[input_GE, input_ME], outputs=end_node)
     return model
 
