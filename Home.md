@@ -34,6 +34,66 @@ Connects nothing to the 5th neuron
 Select a appropriate model from the classification and regression models in the models folder. Replace the link to the masks (a COO matrix described above). Then proceed to running the model.
 
 
+
+## Data format
+
+>[!NOTE]
+> For a cohort-wise cross-validation, normalize per cohort. Take care that you standardize/normalize the training data and not the training and test data together!
+
+Prepare the following files:
+
+* Methylation.h5 : Each colum is an input feature and each row is an individual. This should be preprocessed data.
+* GeneExpression.h5 : Each colum is an input feature and each row is an individual. This should be preprocessed data.
+* ytrain_\<phenotype>_\<fold>.csv : comma seperated file with patient information
+* yval_\<phenotype>_\<fold>.csv : comma seperated file with patient information
+* ytest_\<phenotype>_\<fold>.csv : comma seperated file with patient information
+
+For the ytrain, yval and ytest, prepare a split in the data for training, validation and test for each fold. Fill in <phenotype> with your phenotype name. These .csv files should contain a column **labels** for the ground truth annotations and a column **row** with the indices of the individual in the .h5 files. Other columns should contain covariates. 
+
+## Classification
+
+For classification tasks use the GenNet_ME_GE_classification.py, this includes standard networks and the workflow for a classification task.
+
+```
+usage: GenNet_ME_GE_classification.py [-h] -j J [-lr LR] [-bs BS] [-l1 L1] [-mt MT] [-pn PN] [-fold FOLD] [-omic_l1 OMIC_L1] [-datapath DATAPATH]
+
+usage: GenNet_ME_GE_classification.py [-h] -j J [-lr LR] [-bs BS] [-l1 L1] [-mt MT] [-pn PN] [-fold FOLD] [-omic_l1 OMIC_L1] [-datapath DATAPATH]
+
+optional arguments:
+  -h, --help          show this help message and exit
+  -j J                jobid: identifier for the experiment (experiment number, must be int)
+  -lr LR              learning rate : float
+  -bs BS              batch size: integer
+  -l1 L1              L1 penalty, must be a float
+  -mt MT              Network name, select a name from models
+  -pn PN              phenotype name
+  -fold FOLD          fold number, must be integer
+  -omic_l1 OMIC_L1    Omic-specific L1 penalty
+  -datapath DATAPATH  Path to processed data
+```
+## Regression
+GenNet_ME_GE_Regression.py contains the workflow for regression tasks. Using GenNet_ME_GE_Regression.py --help will provide more information about the inputs
+
+```
+usage: GenNet_ME_GE_Regression.py [-h] [-j J] [-lr LR] [-bs BS] [-l1 L1] [-mt MT] [-pn PN] [-fold FOLD] [-omic_l1 OMIC_L1] [-datapath DATAPATH]
+
+Argument parser for the experiment
+
+optional arguments:
+  -h, --help          show this help message and exit
+  -j J                jobid: identifier for the experiment (experiment number, must be int)
+  -lr LR              learning rate : float
+  -bs BS              batch size: integer
+  -l1 L1              L1 penalty, must be a float
+  -mt MT              Network name select a name from models
+  -pn PN              phenotype name
+  -fold FOLD          fold number, must be integer
+  -omic_l1 OMIC_L1    Omic-specific L1 penalty
+  -datapath DATAPATH  Path to processed data
+```
+
+
+
 ## Creating a custom model:
 
 To create an interpretable neural networks with your multi-omics data you can modify the given neural networks for your needs. Underneath you will find an annotated network to help you get started: 
@@ -102,70 +162,6 @@ def GenNet_classification_model_two_omics(inputsize_ME, inputsize_GE, l1_value):
     return model
 
 ```
-
-
-## Data format
-
->[!NOTE]
-> For a cohort-wise cross-validation, normalize per cohort. Take care that you standardize/normalize the training data and not the training and test data together!
-
-Prepare the following files:
-
-* Methylation.h5 : Each colum is an input feature and each row is an individual. This should be preprocessed data.
-* GeneExpression.h5 : Each colum is an input feature and each row is an individual. This should be preprocessed data.
-* ytrain_\<phenotype>_\<fold>.csv : comma seperated file with patient information
-* yval_\<phenotype>_\<fold>.csv : comma seperated file with patient information
-* ytest_\<phenotype>_\<fold>.csv : comma seperated file with patient information
-
-For the ytrain, yval and ytest, prepare a split in the data for training, validation and test for each fold. Fill in <phenotype> with your phenotype name. These .csv files should contain a column **labels** for the ground truth annotations and a column **row** with the indices of the individual in the .h5 files. Other columns should contain covariates. 
-
-
-
-
-
-## Classification
-
-For classification tasks use the GenNet_ME_GE_classification.py, this includes standard networks and the workflow for a classification task.
-
-```
-usage: GenNet_ME_GE_classification.py [-h] -j J [-lr LR] [-bs BS] [-l1 L1] [-mt MT] [-pn PN] [-fold FOLD] [-omic_l1 OMIC_L1] [-datapath DATAPATH]
-
-usage: GenNet_ME_GE_classification.py [-h] -j J [-lr LR] [-bs BS] [-l1 L1] [-mt MT] [-pn PN] [-fold FOLD] [-omic_l1 OMIC_L1] [-datapath DATAPATH]
-
-optional arguments:
-  -h, --help          show this help message and exit
-  -j J                jobid: identifier for the experiment (experiment number, must be int)
-  -lr LR              learning rate : float
-  -bs BS              batch size: integer
-  -l1 L1              L1 penalty, must be a float
-  -mt MT              Network name, select a name from models
-  -pn PN              phenotype name
-  -fold FOLD          fold number, must be integer
-  -omic_l1 OMIC_L1    Omic-specific L1 penalty
-  -datapath DATAPATH  Path to processed data
-```
-## Regression
-GenNet_ME_GE_Regression.py contains the workflow for regression tasks. Using GenNet_ME_GE_Regression.py --help will provide more information about the inputs
-
-```
-usage: GenNet_ME_GE_Regression.py [-h] [-j J] [-lr LR] [-bs BS] [-l1 L1] [-mt MT] [-pn PN] [-fold FOLD] [-omic_l1 OMIC_L1] [-datapath DATAPATH]
-
-Argument parser for the experiment
-
-optional arguments:
-  -h, --help          show this help message and exit
-  -j J                jobid: identifier for the experiment (experiment number, must be int)
-  -lr LR              learning rate : float
-  -bs BS              batch size: integer
-  -l1 L1              L1 penalty, must be a float
-  -mt MT              Network name select a name from models
-  -pn PN              phenotype name
-  -fold FOLD          fold number, must be integer
-  -omic_l1 OMIC_L1    Omic-specific L1 penalty
-  -datapath DATAPATH  Path to processed data
-```
-
-
 
 
 
