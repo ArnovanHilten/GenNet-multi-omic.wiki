@@ -36,19 +36,28 @@ Select a appropriate model from the classification and regression models in the 
 
 ## Creating a custom model:
 
+To create an interpretable neural networks with your multi-omics data you can modify the given neural networks for your needs. Underneath you will find an annotated network to help you get started: 
+
 ```
-def GenNet_classification_combi(inputsize_GE, inputsize_ME, l1_value):
-    mask_meth = scipy.sparse.load_npz(datapath + '/ME_gene.npz')
-    combine_mask = scipy.sparse.load_npz(datapath + '/ME_GE_gene.npz')
+def GenNet_classification_model_two_omics(inputsize_ME, inputsize_GE, l1_value):
+    # Add an input_size_omic_3 if you have three different omics
+    # l_1 value is the value for the L1 penalty regularizer on the weights to make the model more interpretable
 
-    input_GE = K.Input(inputsize_GE)
-    input_ME = K.Input(inputsize_ME)
+    # this network has a methylation input (ME) and a gene expression input (GE)
 
-    gene_layer_ME = K.layers.Reshape(input_shape=(inputsize_ME,), target_shape=(inputsize_ME, 1))(input_ME)
-    gene_layer_ME = K.layers.BatchNormalization(center=False, scale=False, name="inter_out_gene_layer_me")(gene_layer_ME)
+    mask_meth = scipy.sparse.load_npz(datapath + '/ME_gene.npz') # the mask that describes how methylations should be grouped into genes
+    combine_mask = scipy.sparse.load_npz(datapath + '/ME_GE_gene.npz') # the mask combining the methylation genes and the gene expression genes.
+
+    input_GE = K.Input(inputsize_GE) # define the inputs for GE
+    input_ME = K.Input(inputsize_ME) # define the inputs for ME
+
+    # the layer that groups methylation into genes.
+    gene_layer_ME = K.layers.Reshape(input_shape=(inputsize_ME,), target_shape=(inputsize_ME, 1))(input_ME). # each input needs to be (size, 1) for the locallydirectedconnected layer
+
+    gene_layer_ME = K.layers.BatchNormalization(center=False, scale=False, name="inter_out_gene_layer_me")(gene_layer_ME) # normalization layer
     gene_layer_ME = LocallyDirectedConnected.LocallyDirected1D(mask=mask_meth, filters=1,
-                                                               input_shape=(inputsize_ME, 1), name="gene_layer_me")(gene_layer_ME)
-    gene_layer_ME = K.layers.Activation("tanh", name="activation_ME")(gene_layer_ME)
+                                                               input_shape=(inputsize_ME, 1), name="gene_layer_me")(gene_layer_ME) # The sparse layer that connects input CpGs to genes (methylation only representation)
+    gene_layer_ME = K.layers.Activation("tanh", name="activation_ME")(gene_layer_ME) # activation function
 
     input_GE_reshape = K.layers.Reshape(input_shape=(inputsize_GE,), target_shape=(inputsize_GE, 1))(input_GE)
     combined = K.layers.concatenate([gene_layer_ME, input_GE_reshape], axis=1)
